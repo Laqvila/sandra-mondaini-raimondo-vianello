@@ -635,6 +635,7 @@ for (const [k, v] of Object.entries({ "editore.nome": config.editore.nome, "edit
 for (const x of [...pagine, ...programmi, ...racconti]) if (/\[[^\]]+\](?!\()/.test(x.corpo)) daCompletare.push(`src/contenuti/${x.file}`);
 
 console.log(`Sito generato in dist/ con ${pagineSitemap.length} pagine.`);
+if (config.pubblicita.attiva) console.log("\nAttenzione: la pubblicità è attiva, ma la Content-Security-Policy (csp in src/templates.js) blocca ancora AdSense. Estendila prima di pubblicare.");
 if (daCompletare.length) {
   console.log("\nSegnaposto da completare prima della pubblicazione:");
   for (const d of [...new Set(daCompletare)]) console.log("  - " + d);

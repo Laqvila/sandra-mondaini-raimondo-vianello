@@ -18,7 +18,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") chiudi(); });
   }
 
-  /* Comparsa allo scorrimento (il sipario della home si apre con lo script inline nella testata) */
+  /* Comparsa allo scorrimento (il sipario della home si apre con avvio.js nella testata) */
   const daRivelare = document.querySelectorAll("[data-rivela]");
   if ("IntersectionObserver" in window && !fermo) {
     const io = new IntersectionObserver((voci) => {

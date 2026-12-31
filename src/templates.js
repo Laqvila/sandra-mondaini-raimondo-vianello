@@ -4,6 +4,33 @@ import config from "./config.js";
 export const esc = (s = "") =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+// JSON da inserire in un tag <script>: ogni "<" diventa \u003c, così un "</script>" o un "<!--" nei dati
+// non può chiudere il tag né aprire HTML. JSON.parse e i motori di ricerca leggono lo stesso valore.
+export const jsonScript = (dati) => JSON.stringify(dati).replace(/</g, "\\u003c");
+
+// Content-Security-Policy della pagina, in un <meta> perché GitHub Pages non permette intestazioni HTTP.
+// Ammette solo file del sito. 'unsafe-inline' negli stili serve agli attributi style="" (sfondi, larghezze).
+// I frame sono chiusi, tranne youtube-nocookie.com nelle pagine con un {{video}}.
+// frame-ancestors non c'è perché dentro un <meta> viene ignorato.
+// ATTENZIONE: se si attiva la pubblicità in config.js, questa CSP blocca AdSense e va estesa prima di pubblicare:
+// script-src https://pagead2.googlesyndication.com https://*.adtrafficquality.google più un hash (o un file esterno)
+// per lo script inline di pubblicita(); frame-src, img-src e connect-src https://*.googlesyndication.com
+// https://googleads.g.doubleclick.net https://*.google.com; e i domini del banner per il consenso, se serve.
+export function csp({ video = false } = {}) {
+  return [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    `frame-src ${video ? "https://www.youtube-nocookie.com" : "'none'"}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
 const assoluto = (percorso) => config.url + percorso;
 const ANNO = new Date().getFullYear();
 const CHI = { R: "Raimondo", S: "Sandra", SR: "Sandra e Raimondo" };
@@ -79,6 +106,7 @@ export function fonti(lista) {
 }
 
 // Spazio pubblicitario: compare solo se attivato in config.js e mai accanto alle fotografie.
+// Prima di attivarlo va estesa la CSP (funzione csp qui sopra): lo script inline qui sotto e AdSense sarebbero bloccati.
 export function pubblicita(p) {
   if (!config.pubblicita.attiva || !config.pubblicita.adsenseClient || !p.pubblicita) return "";
   return `<aside class="pubblicita" aria-label="Pubblicità">
@@ -244,7 +272,7 @@ export function tv(anniversari) {
       </div>
     </div>
     <div class="tv-gambe" aria-hidden="true"><span></span><span></span></div>
-    <script type="application/json" id="anniversari">${JSON.stringify(anniversari)}</script>
+    <script type="application/json" id="anniversari">${jsonScript(anniversari)}</script>
   </div>`;
 }
 
@@ -260,7 +288,7 @@ export function quiz(domande, { titolo = "Quanto ne sai di Sandra e Raimondo?", 
       <h2>${esc(titolo)}</h2>
       <div class="quiz-statico"><ol>${statico}</ol></div>
     </div>
-    <script type="application/json" class="quiz-dati">${JSON.stringify(domande)}</script>
+    <script type="application/json" class="quiz-dati">${jsonScript(domande)}</script>
   </div>`;
 }
 
@@ -278,7 +306,7 @@ export function nastro(programmi) {
 export function pagina({ titolo, titoloCompleto, descrizione = config.descrizione, percorso, contenuto, jsonld = [], tipoOg = "website", classe = "", indicizza = true, lettura = false, immagineOg }) {
   const t = titoloCompleto || (titolo ? `${titolo} · ${config.nome}` : config.nome);
   const canonico = assoluto(percorso);
-  const ld = jsonld.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": jsonld })}</script>` : "";
+  const ld = jsonld.length ? `<script type="application/ld+json">${jsonScript({ "@context": "https://schema.org", "@graph": jsonld })}</script>` : "";
   const adsense =
     config.pubblicita.attiva && config.pubblicita.adsenseClient
       ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(config.pubblicita.adsenseClient)}" crossorigin="anonymous"></script>`
@@ -289,6 +317,7 @@ export function pagina({ titolo, titoloCompleto, descrizione = config.descrizion
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${csp({ video: contenuto.includes("data-youtube=") })}">
 <title>${esc(t)}</title>
 <meta name="description" content="${esc(descrizione)}">
 <link rel="canonical" href="${canonico}">
@@ -308,7 +337,7 @@ ${indicizza ? "" : '<meta name="robots" content="noindex">'}
 <link rel="preload" href="/assets/fonts/fraunces-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-serif-4-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/stile.css?v=${v}">
-<script>(function(d){d.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&scrollY<50){d.classList.add("sipario-chiuso");addEventListener("DOMContentLoaded",function(){setTimeout(function(){d.classList.remove("sipario-chiuso")},350)})}})(document.documentElement)</script>
+<script src="/assets/js/avvio.js?v=${v}"></script>
 ${adsense}
 ${ld}
 </head>
