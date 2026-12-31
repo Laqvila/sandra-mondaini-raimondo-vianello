@@ -16,7 +16,7 @@ dove:
   - { nome: "Stasera niente di nuovo su RaiPlay", url: "https://www.raiplay.it/programmi/staseranientedinuovo" }
 fonti:
   - { titolo: "Stasera niente di nuovo, Wikipedia in italiano", url: "https://it.wikipedia.org/wiki/Stasera_niente_di_nuovo_(programma_televisivo)" }
-  - { titolo: "Heather Parisi, cronologia ufficiale", url: "https://heatherparisi.com/en/timeline/1-life" }
+  - { titolo: "Heather Parisi, cronologia ufficiale", url: "https://web.archive.org/web/20260831013910/https://www.heatherparisi.com/en/timeline/1-life" }
   - { titolo: "Stasera niente di nuovo, RaiPlay", url: "https://www.raiplay.it/programmi/staseranientedinuovo" }
 ---
 Stasera niente di nuovo va in onda il sabato sera su Rete 1 dal 24 gennaio al 21 marzo 1981, in otto puntate. Il varietà gioca sul confronto tra la coppia di veterani e la giovane Heather Parisi, reduce dal successo di Fantastico. La finta rivalità tra Sandra e la ballerina americana regge molti degli sketch.
